@@ -1,106 +1,110 @@
-# Flask App — AWS ECS Deployment
 
-A minimal Flask web application built for learning containerization and deployment to **AWS ECS (Elastic Container Service)**.
+# Flask Docker Deployment on AWS EC2
 
-Part of the [TrainWithShubham](https://github.com/TrainWithShubham) — DevOps Zero To Hero course.
+A Python Flask web application containerized using Docker and deployed on an AWS EC2 instance.
 
-![Python](https://img.shields.io/badge/Python-3.14-blue)
-![Flask](https://img.shields.io/badge/Flask-3.1.1-green)
-![Docker](https://img.shields.io/badge/Docker-Ready-2496ED)
-![AWS ECS](https://img.shields.io/badge/AWS-ECS-FF9900)
+## Project Overview
 
-## Features
+This project demonstrates hands-on practice with Python Flask, Docker containerization, AWS EC2 deployment, and GitHub Actions workflows.
 
-- Responsive landing page with modern glassmorphism UI
-- `/health` endpoint for ECS load balancer health checks
-- Two Dockerfiles — simple and multistage (distroless)
+## Maintainer
 
-## Tech Stack
+**Ajay Kumar Chaudhary**
 
-| Component | Technology |
-|-----------|------------|
-| Framework | Flask 3.1.1 |
-| Runtime   | Python 3.14 |
-| Container | Docker (python-slim / distroless) |
-| Deploy    | AWS ECS |
+- GitHub: [@ajaychaudhary4258](https://github.com/ajaychaudhary4258)
+
+## Technology Stack
+
+- Python 3.14
+- Flask 3.1.1
+- Docker
+- AWS EC2
+- Git and GitHub
+- GitHub Actions
+- Docker Hub
+
+## Project Features
+
+- Flask web application
+- Docker containerization
+- Application health-check endpoint
+- Docker image build
+- GitHub Actions automation workflows
+- AWS EC2 deployment practice
+
+## Application Endpoints
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/` | GET | Application homepage |
+| `/health` | GET | Application health check |
 
 ## Project Structure
 
-```
+```text
 flask-app-ecs/
-├── app.py                 # Flask app with routes
-├── run.py                 # Entry point (host 0.0.0.0, port 80)
-├── requirements.txt       # Python dependencies
+├── .github/
+│   └── workflows/
+│       ├── build-and-push.yml
+│       ├── code-check.yml
+│       └── run-app.yml
 ├── templates/
-│   └── index.html         # Landing page
-├── Dockerfile             # Simple single-stage build
-└── Dockerfile-multi       # Multistage build with distroless
+│   └── index.html
+├── app.py
+├── run.py
+├── requirements.txt
+├── Dockerfile
+├── Dockerfile-multi
+└── README.md
 ```
 
-## Quick Start
+## Run with Docker
 
-### Run locally
+Build the Docker image:
 
 ```bash
-pip install -r requirements.txt
-python run.py
+docker build -t flask-app-ecs .
 ```
 
-App runs at **http://localhost:80**.
-
-### Run with Docker
-
-**Simple build:**
+Run the container:
 
 ```bash
-docker build -t flask-app .
-docker run -p 80:80 flask-app
+docker run -d --name flask-demo -p 8080:80 flask-app-ecs
 ```
 
-**Multistage build (smaller, production-grade):**
+Open the application:
+
+```text
+http://localhost:8080
+```
+
+Check application health:
 
 ```bash
-docker build -f Dockerfile-multi -t flask-app .
-docker run -p 80:80 flask-app
+curl http://localhost:8080/health
 ```
 
-## Dockerfiles Explained
+## GitHub Actions
 
-### Simple (`Dockerfile`)
+This repository includes three GitHub Actions workflows:
 
-Single-stage build using `python:3.14-slim`. Straightforward — copies everything, installs dependencies, runs the app. Good for development and learning.
+- **Code Scan:** Runs Flake8 checks on pushes to the main branch.
+- **Build and Push:** Builds and pushes the Docker image to Docker Hub when manually triggered.
+- **Run App:** Contains an initial self-hosted runner workflow setup. It is not yet a complete deployment pipeline.
 
-### Multistage (`Dockerfile-multi`)
+## Learning Outcomes
 
-Two-stage build:
-1. **Builder stage** — installs dependencies into a separate directory using `python:3.14-slim`
-2. **Final stage** — copies only the app and deps into a `distroless` image
+- Practiced Docker image creation and container management.
+- Worked with Docker port mapping.
+- Deployed a containerized Flask application on AWS EC2.
+- Practiced Git and GitHub repository management.
+- Explored GitHub Actions workflows.
 
-Benefits:
-- Smaller final image (no pip, no shell, no OS utilities)
-- Reduced attack surface — distroless images contain only the app and its runtime
-- Better layer caching — dependencies are copied before source code
+## Learning Source
 
-## Endpoints
+This project was initially studied and practiced as part of the DevOps Zero to Hero course by TrainWithShubham. The repository is maintained by Ajay Kumar Choudhary.
 
-| Route     | Method | Description                     |
-|-----------|--------|---------------------------------|
-| `/`       | GET    | Landing page                    |
-| `/health` | GET    | Health check (returns `Server is up and running`) |
+---
 
-## Deploy to AWS ECS
+**Maintained by Ajay Kumar Chaudhary**
 
-High-level steps to deploy this app on ECS:
-
-1. **Push image to ECR**
-   ```bash
-   aws ecr get-login-password --region <region> | docker login --username AWS --password-stdin <account-id>.dkr.ecr.<region>.amazonaws.com
-   docker tag flask-app:latest <account-id>.dkr.ecr.<region>.amazonaws.com/flask-app:latest
-   docker push <account-id>.dkr.ecr.<region>.amazonaws.com/flask-app:latest
-   ```
-
-2. **Create ECS Task Definition** — specify the ECR image, port 80, memory/CPU limits
-
-3. **Create ECS Service** — attach to a cluster, configure desired count, link to a load balancer
-
-4. **Configure ALB** — target group pointing to port 80, use `/health` as the health check path
